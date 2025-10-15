@@ -1,0 +1,17 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\Areas",
+    "\\Areas\\Identity",
+    "\\Areas\\Identity\\Pages",
+    "\\Areas\\Identity\\Pages\\Account",
+    "\\Areas\\Identity\\Pages\\Account\\Manage",
+    "\\bin",
+    "\\bin\\Debug",
+    "\\Models",
+    "\\Services",
+    "\\Views"
+  ],
+  "SelectedNode": "\\RoomBuddy.sln",
+  "PreviewInSolutionExplorer": false
+}

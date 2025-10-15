@@ -1,0 +1,120 @@
+@{
+    ViewData["Title"] = "Seeker Dashboard";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h2 mb-1">🔍 Seeker Dashboard</h1>
+                    <p class="text-muted mb-0">Welcome back, @ViewBag.UserName!</p>
+                </div>
+                <div>
+                    <span class="badge bg-info fs-6">Seeker</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 class="h4 mb-3">Quick Actions</h3>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-search fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="card-title">Search Rooms</h5>
+                    <p class="card-text text-muted">Find available rooms and spaces</p>
+                    <a asp-controller="RoomListings" asp-action="Index" class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i>Browse Listings
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-heart fa-3x text-danger"></i>
+                    </div>
+                    <h5 class="card-title">My Favorites</h5>
+                    <p class="card-text text-muted">View your saved listings</p>
+                    <a asp-controller="RoomListings" asp-action="Index" asp-route-favOnly="true" class="btn btn-danger">
+                        <i class="fas fa-heart me-2"></i>View Favorites
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-paper-plane fa-3x text-success"></i>
+                    </div>
+                    <h5 class="card-title">My Requests</h5>
+                    <p class="card-text text-muted">Track your room requests</p>
+                    <a asp-controller="Requests" asp-action="My" class="btn btn-success">
+                        <i class="fas fa-list me-2"></i>View Requests
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Quick Search</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-controller="RoomListings" asp-action="Search" method="get">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label for="city" class="form-label">City</label>
+                                <input type="text" class="form-control" id="city" name="city" placeholder="Enter city">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="maxRent" class="form-label">Max Rent</label>
+                                <input type="number" class="form-control" id="maxRent" name="maxRent" placeholder="Max budget">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">&nbsp;</label>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-search me-2"></i>Search
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Recommended for You</h5>
+                </div>
+                <div class="card-body">
+                    @await Html.PartialAsync("~/Views/Shared/_RecommendedListings.cshtml")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+}
+
+

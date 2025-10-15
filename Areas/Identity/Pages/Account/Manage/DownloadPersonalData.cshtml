@@ -1,0 +1,15 @@
+@page
+@model RoomBuddy.Areas.Identity.Pages.Account.Manage.DownloadPersonalDataModel
+@{
+    ViewData["Title"] = "Download your data";
+}
+
+<div class="container">
+    <h2>@ViewData["Title"]</h2>
+    <p class="text-muted">We will generate a simple text file with your non-sensitive profile information.</p>
+    <form method="post">
+        <button class="btn btn-primary" type="submit">Download .txt</button>
+    </form>
+</div>
+
+

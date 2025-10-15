@@ -1,0 +1,64 @@
+@using Microsoft.AspNetCore.Identity
+@using RoomBuddy.Models
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@inject RoomBuddy.Data.ApplicationDbContext Db
+@inject RoomBuddy.Services.IMatchService Match
+
+@{
+    var user = SignInManager.IsSignedIn(User) ? await UserManager.GetUserAsync(User) : null;
+    var listings = Db.RoomListings.Take(12).ToList();
+    var scored = new List<(RoomListing listing, int score)>();
+    if (user != null)
+    {
+        foreach (var l in listings)
+        {
+            var s = await Match.ComputeCompatibilityAsync(user.Id, l.Id);
+            scored.Add((l, s));
+        }
+        scored = scored.OrderByDescending(x => x.score).Take(6).ToList();
+    }
+}
+
+@if (user == null)
+{
+    <div class="text-center py-4">
+        <i class="fas fa-magic fa-3x text-muted mb-3"></i>
+        <p class="text-muted">Sign in to see personalized recommendations.</p>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Sign In</a>
+    </div>
+}
+else if (!scored.Any())
+{
+    <div class="text-center py-4">
+        <i class="fas fa-magic fa-3x text-muted mb-3"></i>
+        <p class="text-muted">No recommendations available yet</p>
+        <a asp-controller="RoomListings" asp-action="Index" class="btn btn-primary">Browse Listings</a>
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var item in scored)
+        {
+            <div class="col-lg-4 col-md-6 mb-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <h5 class="card-title mb-0">@item.listing.Title</h5>
+                            <span class="badge bg-success">@item.score%</span>
+                        </div>
+                        <p class="text-muted mb-2"><i class="fas fa-map-marker-alt me-1"></i>@item.listing.City</p>
+                        <strong class="text-primary">₹@item.listing.Rent.ToString("N0")</strong>
+                    </div>
+                    <div class="card-footer bg-white border-0 d-flex justify-content-between">
+                        <a class="btn btn-sm btn-primary" asp-controller="RoomListings" asp-action="Details" asp-route-id="@item.listing.Id">View</a>
+              
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+

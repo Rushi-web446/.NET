@@ -1,0 +1,172 @@
+@model IEnumerable<RoomBuddy.Models.Flag>
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h2 mb-1">🛡️ Admin Dashboard</h1>
+                    <p class="text-muted mb-0">Manage users, listings, and platform content</p>
+                </div>
+                <div>
+                    <span class="badge bg-danger fs-6">Admin</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-users fa-2x text-primary"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="card-title mb-1">Total Users</h6>
+                            <h4 class="mb-0">@ViewData["UsersCount"]</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-home fa-2x text-success"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="card-title mb-1">Active Listings</h6>
+                            <h4 class="mb-0">@ViewData["ListingsCount"]</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-envelope fa-2x text-info"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="card-title mb-1">Total Requests</h6>
+                            <h4 class="mb-0">@ViewData["RequestsCount"]</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-flag fa-2x text-warning"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="card-title mb-1">Open Flags</h6>
+                            <h4 class="mb-0">@Model.Count(f => !f.Resolved)</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">🚩 Flagged Content</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Listing ID</th>
+                                        <th>Reason</th>
+                                        <th>Reporter</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var flag in Model.OrderByDescending(f => f.CreatedAt))
+                                    {
+                                        <tr>
+                                            <td>@flag.Id</td>
+                                            <td>
+                                                <a asp-controller="RoomListings" asp-action="Details" asp-route-id="@flag.ListingId" class="text-decoration-none">
+                                                    #@flag.ListingId
+                                                </a>
+                                            </td>
+                                            <td>@flag.Reason</td>
+                                            <td>@flag.ReporterId</td>
+                                            <td>@flag.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                            <td>
+                                                <span class="badge @(flag.Resolved ? "bg-success" : "bg-warning")">
+                                                    @(flag.Resolved ? "Resolved" : "Open")
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @if (!flag.Resolved)
+                                                {
+                                                    <form asp-action="ResolveFlag" method="post" class="d-inline">
+                                                        <input type="hidden" name="id" value="@flag.Id" />
+                                                        <div class="input-group input-group-sm">
+                                                            <input class="form-control" name="resolution" placeholder="Resolution comment" />
+                                                            <button class="btn btn-primary" type="submit">
+                                                                <i class="fas fa-check"></i>
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <small class="text-muted">
+                                                        Resolved by: @flag.ResolvedByAdminId
+                                                        @if (!string.IsNullOrEmpty(flag.ResolutionComment))
+                                                        {
+                                                            <br>@flag.ResolutionComment
+                                                        }
+                                                    </small>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-flag fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No flags to review</h5>
+                            <p class="text-muted">All content is clean and compliant!</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+}
+
+

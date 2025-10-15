@@ -1,0 +1,136 @@
+@model RoomBuddy.Models.RoomListing
+@{
+    ViewData["Title"] = "Create Listing";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h1 class="h3 mb-0">🏠 Create New Listing</h1>
+                    <p class="text-muted mb-0">List your room or space for rent</p>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                        
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label asp-for="Title" class="form-label">Listing Title *</label>
+                                    <input asp-for="Title" class="form-control" placeholder="e.g., Cozy 2BHK near IT Park" required />
+                                    <span asp-validation-for="Title" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label asp-for="Rent" class="form-label">Monthly Rent (₹) *</label>
+                                    <input asp-for="Rent" class="form-control" placeholder="15000" required />
+                                    <span asp-validation-for="Rent" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">Description</label>
+                            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Describe your room, amenities, and what makes it special..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="City" class="form-label">City *</label>
+                                    <input asp-for="City" class="form-control" placeholder="e.g., Pune, Mumbai" required />
+                                    <span asp-validation-for="City" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Address" class="form-label">Address</label>
+                                    <input asp-for="Address" class="form-control" placeholder="Street address, area" />
+                                    <span asp-validation-for="Address" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label asp-for="TotalRooms" class="form-label">Total Rooms *</label>
+                                    <input asp-for="TotalRooms" class="form-control" placeholder="2" required />
+                                    <span asp-validation-for="TotalRooms" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label asp-for="VacantRooms" class="form-label">Vacant Rooms *</label>
+                                    <input asp-for="VacantRooms" class="form-control" placeholder="1" required />
+                                    <span asp-validation-for="VacantRooms" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="GenderPreference" class="form-label">Gender Preference</label>
+                            <select asp-for="GenderPreference" class="form-select">
+                                <option value="Any">Any Gender</option>
+                                <option value="Male">Male Only</option>
+                                <option value="Female">Female Only</option>
+                            </select>
+                            <span asp-validation-for="GenderPreference" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Amenities</label>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" asp-for="Wifi" />
+                                        <label class="form-check-label" asp-for="Wifi">
+                                            <i class="fas fa-wifi me-1"></i>WiFi Available
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" asp-for="Furnished" />
+                                        <label class="form-check-label" asp-for="Furnished">
+                                            <i class="fas fa-couch me-1"></i>Furnished
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" asp-for="Parking" />
+                                        <label class="form-check-label" asp-for="Parking">
+                                            <i class="fas fa-car me-1"></i>Parking Available
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i>Create Listing
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+}
+
+

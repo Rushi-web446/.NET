@@ -1,0 +1,113 @@
+@model IEnumerable<RoomBuddy.Models.Request>
+@{
+    ViewData["Title"] = "Incoming Requests";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h2 mb-1">📬 Incoming Requests</h1>
+                    <p class="text-muted mb-0">Manage requests for your listings</p>
+                </div>
+                <div>
+                    <span class="badge bg-primary fs-6">@Model.Count() requests</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var request in Model)
+            {
+                <div class="col-lg-6 mb-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">Request #@request.Id</h5>
+                                <span class="badge @(request.Status == RoomBuddy.Models.RequestStatus.Pending ? "bg-warning" : 
+                                                      request.Status == RoomBuddy.Models.RequestStatus.Accepted ? "bg-success" : "bg-danger")">
+                                    @request.Status
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <strong>Listing ID:</strong> @request.RoomListingId
+                                </div>
+                                <div class="col-6">
+                                    <strong>Requested:</strong> @request.CreatedAt.ToString("MMM dd, yyyy")
+                                </div>
+                            </div>
+                            
+                            @if (!string.IsNullOrEmpty(request.Message))
+                            {
+                                <div class="mb-3">
+                                    <strong>Message:</strong>
+                                    <p class="text-muted mt-1">@request.Message</p>
+                                </div>
+                            }
+
+                            @if (request.RespondedAt.HasValue)
+                            {
+                                <div class="mb-3">
+                                    <strong>Responded:</strong> @request.RespondedAt.Value.ToString("MMM dd, yyyy HH:mm")
+                                </div>
+                            }
+
+                            @if (request.Status == RoomBuddy.Models.RequestStatus.Pending)
+                            {
+                                <div class="d-flex gap-2">
+                                    <form asp-action="Accept" method="post" class="flex-grow-1">
+                                        <input type="hidden" name="id" value="@request.Id" />
+                                        <button class="btn btn-success w-100" type="submit">
+                                            <i class="fas fa-check me-2"></i>Accept Request
+                                        </button>
+                                    </form>
+                                    <form asp-action="Reject" method="post" class="flex-grow-1">
+                                        <input type="hidden" name="id" value="@request.Id" />
+                                        <button class="btn btn-outline-danger w-100" type="submit">
+                                            <i class="fas fa-times me-2"></i>Reject Request
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert @(request.Status == RoomBuddy.Models.RequestStatus.Accepted ? "alert-success" : "alert-danger") mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    This request has been @request.Status.ToString().ToLower().
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No requests yet</h4>
+                    <p class="text-muted">You'll see requests from seekers here when they're interested in your listings.</p>
+                    <a asp-controller="RoomListings" asp-action="Create" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Create Your First Listing
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+}
+
+

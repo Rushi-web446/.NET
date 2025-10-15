@@ -1,0 +1,198 @@
+@model IEnumerable<RoomBuddy.Models.RoomListing>
+@using Microsoft.AspNetCore.Identity
+@using RoomBuddy.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Room Listings";
+    int totalCount = ViewData["TotalCount"] as int? ?? 0;
+    int page = ViewData["Page"] as int? ?? 1;
+    int pageSize = ViewData["PageSize"] as int? ?? 10;
+    var favIds = ViewData["FavIds"] as List<int> ?? new List<int>();
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-1">🏠 Room Listings</h1>
+                    <p class="text-muted mb-0">Find your perfect room or roommate</p>
+                </div>
+                <div>
+                    <span class="badge bg-primary fs-6">@totalCount listings</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Search Filters</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Search" method="get">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label for="city" class="form-label">City</label>
+                                <input type="text" class="form-control" id="city" name="city" placeholder="Enter city">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="maxRent" class="form-label">Max Rent</label>
+                                <input type="number" class="form-control" id="maxRent" name="maxRent" placeholder="Max">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">&nbsp;</label>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-search me-2"></i>Search
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        @if (Model.Any())
+        {
+            @foreach (var item in Model)
+            {
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">@item.Title</h5>
+                                <span class="badge bg-success">Available</span>
+                            </div>
+                            <p class="card-text text-muted mb-2">
+                                <i class="fas fa-map-marker-alt me-1"></i>@item.City
+                                @if (!string.IsNullOrEmpty(item.Address))
+                                {
+                                    <br><small>@item.Address</small>
+                                }
+                            </p>
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <strong class="text-primary fs-5">₹@item.Rent.ToString("N0")</strong>
+                                    <small class="text-muted d-block">per month</small>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <small class="text-muted">@item.VacantRooms/@item.TotalRooms rooms</small>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                @if (item.Wifi)
+                                {
+                                    <span class="badge bg-info me-1">WiFi</span>
+                                }
+                                @if (item.Furnished)
+                                {
+                                    <span class="badge bg-warning me-1">Furnished</span>
+                                }
+                                @if (item.Parking)
+                                {
+                                    <span class="badge bg-secondary me-1">Parking</span>
+                                }
+                            </div>
+                            @if (!string.IsNullOrEmpty(item.Description))
+                            {
+                                <p class="card-text small text-muted">@(item.Description.Length > 100 ? item.Description.Substring(0, 100) + "..." : item.Description)</p>
+                            }
+                        </div>
+                        <div class="card-footer bg-white border-0">
+                            <div class="d-flex justify-content-between">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary">
+                                    <i class="fas fa-eye me-2"></i>View Details
+                                </a>
+                                @if (SignInManager.IsSignedIn(User) && User.IsInRole("Seeker"))
+                                {
+                                    var isFav = favIds.Contains(item.Id);
+                                    <form asp-action="ToggleFavorite" asp-route-id="@item.Id" method="post">
+                                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                        <button type="submit" class="btn @(isFav ? "btn-danger" : "btn-outline-danger")">
+                                            @(isFav ? "❤ Favorited" : "❤ Favorite")
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-home fa-3x text-muted mb-3"></i>
+                    @{
+                        var providerOnly = ViewData["ProviderOnly"] as bool? ?? false;
+                    }
+                    @if (providerOnly && User.IsInRole("Provider"))
+                    {
+                        <h4 class="text-muted">You have no listings yet</h4>
+                        <p class="text-muted">Create your first listing to get started.</p>
+                        <a asp-controller="RoomListings" asp-action="Create" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Create Listing
+                        </a>
+                    }
+                    else
+                    {
+                        <h4 class="text-muted">No listings found</h4>
+                        <p class="text-muted">Try adjusting your search filters or check back later.</p>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (totalCount > pageSize)
+    {
+        <div class="row mt-4">
+            <div class="col-12">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        @{
+                            int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
+                            int startPage = Math.Max(1, page - 2);
+                            int endPage = Math.Min(totalPages, page + 2);
+                        }
+                        
+                        @if (page > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="?page=@(page - 1)">Previous</a>
+                            </li>
+                        }
+                        
+                        @for (int i = startPage; i <= endPage; i++)
+                        {
+                            <li class="page-item @(i == page ? "active" : "")">
+                                <a class="page-link" href="?page=@i">@i</a>
+                            </li>
+                        }
+                        
+                        @if (page < totalPages)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="?page=@(page + 1)">Next</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+}
+
+
